@@ -1,0 +1,643 @@
+/* =========================================================
+   SKYSCAPE — WEATHER DASHBOARD
+   Stylesheet order:
+   1. Design tokens
+   2. Global base styles
+   3. Full-screen scenery and layout
+   4. Header, search, autocomplete, unit toggle
+   5. Current-weather hero
+   6. Forecast cards (hourly and daily)
+   7. Error state
+   8. Responsive adjustments
+   ========================================================= */
+
+/* 1. DESIGN TOKENS — edit these to change the site's theme */
+:root {
+  /* Background colors */
+  --color-bg: #081629;
+  --color-sky: #183a59;
+
+  /* Typography */
+  --color-text: #f8fbff;
+  --color-muted: #c9d9e8;
+
+  /* Accent colors */
+  --color-accent: #a6d7f5;
+  --color-sun: #ffc86b;
+
+  /* Frosted-glass surfaces */
+  --color-glass: rgba(8, 22, 41, 0.25);
+  --color-glass-border: rgba(255, 255, 255, 0.2);
+
+  /* Shared sizing */
+  --content-max: 76rem;
+  --radius-card: 1.5rem;
+}
+
+/* 2. GLOBAL BASE STYLES */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  /* background: var(--color-bg); */
+  color: var(--color-text);
+  background-image: url("/assets/skyscape-bg.svg");
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+/* 3. FULL-SCREEN SCENE AND FOREGROUND LAYOUT */
+/* Fixed decorative layer fills the viewport behind the app. */
+.weather-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, #507ca2, #183a59, #081629);
+}
+
+/* Foreground content stays above the scene and has a max width. */
+.weather-app {
+  position: relative;
+  z-index: 1;
+  width: min(100% - 2rem, var(--content-max));
+  min-height: 100svh;
+  margin-inline: auto;
+  padding: 2rem 0;
+}
+
+/* 4. APP HEADER */
+/* Three desktop columns: brand | search | temperature toggle. */
+.app-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 26rem) auto;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+/* 4a. Brand */
+.app-header__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.app-header__icon {
+  font-size: 2rem;
+}
+
+.app-header__brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.app-header__name {
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+
+.app-header__tagline {
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+
+/* 4b. City search form */
+/* Relative positioning anchors the autocomplete panel to this form. */
+.app-header__search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.35rem;
+  border: 1px solid var(--color-glass-border);
+  border-radius: 999px;
+  background: var(--color-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.app-header__search input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.65rem 0.8rem;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+}
+
+.app-header__search input::placeholder {
+  color: var(--color-muted);
+}
+
+/* Visible focus ring for keyboard and text input interaction. */
+.app-header__search:focus-within {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.app-header__search button {
+  padding: 0.65rem 1rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: var(--color-bg);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.app-header__search button:hover {
+  background: var(--color-text);
+}
+
+/* 4c. Location suggestions dropdown */
+/* The list scrolls, but the browser's scrollbar is visually hidden. */
+.location-suggestions {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  max-height: 16rem;
+  overflow-y: auto;
+  padding: 0.5rem;
+  border: 1px solid var(--color-glass-border);
+  border-radius: 1rem;
+  background: #102b45;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.location-suggestions::-webkit-scrollbar {
+  display: none;
+}
+
+/* Explicitly honor the HTML hidden attribute. */
+.location-suggestions[hidden] {
+  display: none;
+}
+
+/* More specific than the general search button rule above. */
+.app-header__search .location-suggestions__option {
+  display: block;
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: none;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  white-space: normal;
+  cursor: pointer;
+}
+
+.app-header__search .location-suggestions__option:hover,
+.app-header__search .location-suggestions__option[aria-selected="true"] {
+  background: rgba(166, 215, 245, 0.15);
+  color: var(--color-text);
+}
+
+/* Display location on two lines: city, then region/country. */
+.location-suggestions__name {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.location-suggestions__detail {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+.location-suggestions__message {
+  margin: 0;
+  padding: 0.75rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+/* 4d. Fahrenheit / Celsius toggle */
+.app-header__units {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  border: 1px solid var(--color-glass-border);
+  border-radius: 999px;
+  background: var(--color-glass);
+}
+
+.app-header__units button {
+  padding: 0.6rem 0.8rem;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.app-header__units button.is-active {
+  background: var(--color-accent);
+  color: var(--color-bg);
+}
+
+.app-header__units button:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+/* 5. CURRENT WEATHER HERO */
+/* Keep the scene visible: no opaque hero background. */
+.weather-hero {
+  display: flex;
+  align-items: center;
+  min-height: clamp(27rem, 56svh, 40rem);
+  padding-block: 3rem;
+}
+
+.weather-hero__content {
+  width: 100%;
+  max-width: 34rem;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+}
+
+.weather-hero__eyebrow {
+  margin: 0 0 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.weather-hero__location {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 500;
+}
+
+/* Fluid temperature size: grows with the viewport within limits. */
+.weather-hero__temperature {
+  margin: 0.5rem 0;
+  font-size: clamp(5rem, 12vw, 9rem);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.06em;
+}
+
+.weather-hero__temperature span {
+  font-size: 0.45em;
+  vertical-align: top;
+  letter-spacing: normal;
+}
+
+.weather-hero__condition {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.weather-hero__feels-like {
+  margin-top: 0.75rem;
+  color: var(--color-muted);
+}
+
+/* Location name with pin icon */
+.weather-hero__location {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* Lucide location pin */
+.weather-hero__location svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex-shrink: 0;
+  color: var(--color-accent);
+}
+
+/* Current weather condition */
+.weather-hero__condition {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Dynamic icon from WeatherAPI */
+.weather-hero__condition img {
+  width: 3rem;
+  height: 3rem;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+/* ==========================
+   Weather Hero Details
+========================== */
+
+.weather-hero__details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+
+  margin: 2rem 0 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-glass-border);
+}
+
+/* Each detail item: icon + text */
+.weather-detail {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Icon container */
+.weather-detail__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 2rem;
+  height: 2rem;
+  color: var(--color-accent);
+  flex-shrink: 0;
+}
+
+/* Lucide SVG sizing */
+.weather-detail__icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  stroke-width: 2;
+}
+
+/* Text content beside icon */
+.weather-detail__content {
+  display: flex;
+  flex-direction: column;
+}
+
+.weather-detail dt {
+  margin: 0 0 0.2rem;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.weather-detail dd {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* 6. FORECAST DASHBOARD */
+/* Two forecast cards side by side on larger screens. */
+.forecast-dashboard {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+
+/* Shared glass styling for both cards. */
+.forecast-card {
+  min-width: 0;
+  padding: 1.5rem;
+  border: 1px solid var(--color-glass-border);
+  border-radius: var(--radius-card);
+  background: var(--color-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.forecast-card__title {
+  margin: 0 0 1.5rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+/* 6a. Hourly forecast */
+/* Horizontal scrolling accommodates more hours without widening the page. */
+.hourly-forecast__list {
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  padding: 0 0 0.75rem;
+  list-style: none;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scroll-snap-type: x proximity;
+
+  /* Subtle scrollbar instead of the browser's default thick one. */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(166, 215, 245, 0.4) transparent;
+}
+
+.hourly-forecast__list::-webkit-scrollbar {
+  height: 5px;
+}
+
+.hourly-forecast__list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.hourly-forecast__list::-webkit-scrollbar-thumb {
+  background: rgba(166, 215, 245, 0.4);
+  border-radius: 999px;
+}
+
+.hourly-forecast__list::-webkit-scrollbar-thumb:hover {
+  background: var(--color-accent);
+}
+
+.hourly-forecast__item {
+  display: flex;
+  flex: 0 0 5.5rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
+  scroll-snap-align: start;
+}
+
+.hourly-forecast__item img {
+  width: 2rem;
+  height: 2rem;
+  object-fit: contain;
+}
+
+.hourly-forecast__condition {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.hourly-forecast__rain {
+  font-size: 0.75rem;
+  color: var(--color-accent);
+}
+
+/* 6b. Daily forecast */
+.daily-forecast__list {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.daily-forecast__list li {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--color-glass-border);
+}
+
+.daily-forecast__list li:last-child {
+  border-bottom: none;
+}
+
+.daily-forecast__condition {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.daily-forecast__condition img {
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+}
+
+.daily-forecast__condition span {
+  color: var(--color-muted);
+}
+
+.daily-forecast__temperatures {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.daily-forecast__temperatures > span {
+  white-space: nowrap;
+}
+
+.daily-forecast__temp-label {
+  margin-right: 0.2rem;
+  color: var(--color-muted);
+  font-size: 0.75rem;
+}
+
+/* 7. WEATHER ERROR STATE */
+/* Reuse glass styling so errors remain part of the dashboard design. */
+.weather-error {
+  margin-block: 4rem;
+  padding: 2rem;
+  border: 1px solid var(--color-glass-border);
+  border-radius: var(--radius-card);
+  background: var(--color-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.weather-error h1 {
+  margin-top: 0;
+}
+
+/* 8. RESPONSIVE ADJUSTMENTS */
+/* Tablet: stack the two forecast cards. */
+@media (max-width: 768px) {
+  .forecast-dashboard {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Small screens: rearrange the header and give the hero less height. */
+@media (max-width: 700px) {
+  .app-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1rem;
+  }
+
+  .app-header__search {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .app-header__tagline {
+    display: none;
+  }
+
+  .weather-hero {
+    min-height: 50svh;
+    padding-block: 3rem;
+  }
+
+  .weather-hero__details {
+    gap: 1rem;
+  }
+
+  .weather-detail {
+    flex: 1 1 10rem;
+  }
+}
+
+/* Mobile: reduce top padding. */
+@media (max-width: 600px) {
+  .weather-app {
+    padding-top: 3rem;
+  }
+}
+
+/* Narrow phones: put the condition below the day label. */
+@media (max-width: 520px) {
+  .daily-forecast__list li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .daily-forecast__condition {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .daily-forecast__temperatures {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.25rem;
+  }
+
+  .weather-hero__details {
+    gap: 1rem;
+  }
+
+  .weather-detail {
+    flex: 1 1 100%;
+  }
+}

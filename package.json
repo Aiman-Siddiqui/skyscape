@@ -1,0 +1,19 @@
+{
+  "name": "skyscape",
+  "version": "1.0.0",
+  "description": "A responsive weather application built with Node.js, Express, EJS, and a public weather API",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "keywords": [],
+  "author": "Aiman Siddiqui",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0"
+  }
+}

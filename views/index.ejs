@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= appName %></title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="weather-scene" aria-hidden="true"></div>
+    <main class="weather-app">
+
+  <header class="app-header">
+
+  <!-- Branding -->
+  <a href="/" class="app-header__brand">
+    <span class="app-header__icon" aria-hidden="true">☁</span>
+
+    <span class="app-header__brand-text">
+      <strong class="app-header__name"><%= appName %></strong>
+      <span class="app-header__tagline"><%= tagline %></span>
+    </span>
+  </a>
+
+  <!-- City Search -->
+  <form class="app-header__search" action="/" method="GET" role="search">
+
+    <input type="hidden" name="unit" value="<%= unit %>">
+
+    <input
+      type="search"
+      id="city-search"
+      name="city"
+      value="<%= city %>"
+      placeholder="Search for a city..."
+      aria-label="Search for a city"
+      autocomplete="off"
+role="combobox"
+aria-autocomplete="list"
+aria-expanded="false"
+aria-controls="location-suggestions"
+      required
+    >
+
+    <input
+  type="hidden"
+  name="locationId"
+  id="selected-location-id"
+  value="<%= locationId %>"
+>
+
+<div
+  class="location-suggestions"
+  id="location-suggestions"
+  aria-live="polite"
+  hidden
+></div>
+
+    <button type="submit">Search</button>
+  </form>
+
+  <!-- Temperature Unit Toggle -->
+  <form class="app-header__units" action="/" method="GET">
+
+    <input type="hidden" name="city" value="<%= city %>">
+    <input
+  type="hidden"
+  name="locationId"
+  value="<%= locationId %>"
+>
+
+    <button
+      type="submit"
+      name="unit"
+      value="c"
+      class="<%= unit === 'c' ? 'is-active' : '' %>"
+      aria-pressed="<%= unit === 'c' %>"
+    >
+      °C
+    </button>
+
+    <button
+      type="submit"
+      name="unit"
+      value="f"
+      class="<%= unit === 'f' ? 'is-active' : '' %>"
+      aria-pressed="<%= unit === 'f' %>"
+    >
+      °F
+    </button>
+
+  </form>
+
+</header>
+
+<% if (errorMessage) { %>
+
+  <section class="weather-error" role="alert">
+    <h1>Weather unavailable</h1>
+    <p><%= errorMessage %></p>
+  </section>
+
+<% } else { %>
+
+  <section class="weather-hero" aria-labelledby="current-location">
+    <div class="weather-hero__content">
+      <!-- City, temperature, conditions -->
+      <p class="weather-hero__eyebrow">Current Weather</p>
+
+    <!-- Current weather location -->
+<h1 class="weather-hero__location" id="current-location">
+  <i data-lucide="map-pin" aria-hidden="true"></i>
+  <span><%= displayWeather.location %></span>
+</h1>
+
+    <p class="weather-hero__temperature">
+      <%=displayWeather.temperature %><span><%= displayWeather.temperatureUnit %></span>
+    </p>
+
+    <!-- Current weather condition -->
+<p class="weather-hero__condition">
+  <img
+    src="<%= displayWeather.conditionIcon %>"
+    alt=""
+    width="48"
+    height="48"
+  >
+
+  <span><%= displayWeather.condition %></span>
+</p>
+
+    <p class="weather-hero__feels-like">
+      Feels like <%= displayWeather.feelsLike %><%= displayWeather.temperatureUnit %>
+    </p>
+
+    <dl class="weather-hero__details">
+
+  <!-- High / Low -->
+  <div class="weather-detail">
+    <div class="weather-detail__icon" aria-hidden="true">
+      <i data-lucide="thermometer"></i>
+    </div>
+
+    <div class="weather-detail__content">
+      <dt>High / Low</dt>
+      <dd>
+        <%= displayWeather.high %>° / <%= displayWeather.low %>°
+      </dd>
+    </div>
+  </div>
+
+  <!-- Humidity -->
+  <div class="weather-detail">
+    <div class="weather-detail__icon" aria-hidden="true">
+      <i data-lucide="droplets"></i>
+    </div>
+
+    <div class="weather-detail__content">
+      <dt>Humidity</dt>
+      <dd><%= displayWeather.humidity %>%</dd>
+    </div>
+  </div>
+
+  <!-- Wind -->
+  <div class="weather-detail">
+    <div class="weather-detail__icon" aria-hidden="true">
+      <i data-lucide="wind"></i>
+    </div>
+
+    <div class="weather-detail__content">
+      <dt>Wind</dt>
+      <dd><%= displayWeather.wind %> <%= displayWeather.windUnit %></dd>
+    </div>
+  </div>
+
+</dl>
+
+  </div>
+  </section>
+
+  <section class="forecast-dashboard" aria-label="Weather forecasts">
+
+  <!-- Hourly Forecast -->
+  <article class="forecast-card hourly-forecast">
+
+    <h2 class="forecast-card__title">Hourly Forecast</h2>
+
+    <ul class="hourly-forecast__list">
+      
+      <% hourlyForecast.forEach((hour) => { %>
+
+    <li class="hourly-forecast__item">
+
+      <span><%= hour.time %></span>
+
+      <img
+        src="<%= hour.icon %>"
+        alt=""
+        width="32"
+        height="32"
+        loading="lazy"
+      >
+
+      <span
+        class="hourly-forecast__condition"
+        title="<%= hour.condition %>"
+      >
+        <%= hour.condition %>
+      </span>
+
+      <strong><%= hour.temperature %>°</strong>
+
+      <small class="hourly-forecast__rain">
+        <%= hour.rainChance %>% rain
+      </small>
+
+    </li>
+
+  <% }); %>
+
+    </ul>
+
+  </article>
+
+  <!-- Three-Day Forecast -->
+  <article class="forecast-card daily-forecast">
+
+    <h2 class="forecast-card__title">3-Day Forecast</h2>
+
+    <ul class="daily-forecast__list">
+
+  <% dailyForecast.forEach((day) => { %>
+
+    <li>
+      <span><%= day.label %></span>
+
+      <span class="daily-forecast__condition">
+        <img
+          src="<%= day.icon %>"
+          alt=""
+          width="32"
+          height="32"
+          loading="lazy"
+        >
+
+        <span><%= day.condition %></span>
+      </span>
+
+      <span class="daily-forecast__temperatures">
+        <span>
+          <span class="daily-forecast__temp-label">High</span>
+          <strong><%= day.high %>°</strong>
+        </span>
+
+        <span>
+          <span class="daily-forecast__temp-label">Low</span>
+          <strong><%= day.low %>°</strong>
+        </span>
+      </span>
+    </li>
+
+  <% }); %>
+
+</ul>
+
+  </article>
+
+</section>
+
+<% } %>
+
+</main>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="/js/main.js" defer></script>
+</body>
+</html>
