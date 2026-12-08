@@ -2,6 +2,13 @@
 
 A responsive weather application that provides real-time weather conditions, location-based forecasts, and an intuitive search experience through a modern, weather-inspired interface.
 
+## Live Demo
+
+[Explore Skyscape](https://skyscape-3kd1.onrender.com)
+
+Note: The application is hosted on Render's free tier.
+The initial load may take up to a minute after inactivity.
+
 ## Features
 
 - Real-time weather conditions
